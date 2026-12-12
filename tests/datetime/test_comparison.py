@@ -392,3 +392,21 @@ def test_comparison_to_unsupported():
 
     assert dt1 != "test"
     assert dt1 not in ["test"]
+
+
+def test_ordering_with_dst_fold():
+    after_fold = pendulum.datetime(2023, 11, 5, 1, 15, tz="America/Los_Angeles", fold=1)
+    before_fold = pendulum.datetime(
+        2023, 11, 5, 1, 25, tz="America/Los_Angeles", fold=0
+    )
+
+    assert after_fold.timestamp() > before_fold.timestamp()
+
+    assert after_fold > before_fold
+    assert after_fold >= before_fold
+    assert before_fold < after_fold
+    assert before_fold <= after_fold
+    assert not after_fold < before_fold
+    assert not before_fold > after_fold
+
+    assert pendulum.naive(2020, 1, 1) < pendulum.naive(2020, 1, 2)

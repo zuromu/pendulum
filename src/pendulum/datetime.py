@@ -1246,6 +1246,57 @@ class DateTime(datetime.datetime, Date):
     def __radd__(self, other: datetime.timedelta) -> Self:
         return self.__add__(other)
 
+    def _compare_instants(self, other: object) -> int | None:
+        if not isinstance(other, datetime.datetime):
+            return None
+
+        self_offset = self.utcoffset()
+        other_offset = other.utcoffset()
+        if self_offset is None or other_offset is None:
+            return None
+
+        # datetime compares wall-clock time when both operands share the same
+        # tzinfo, which is wrong for the repeated hour at a DST fold.
+        if self.tzinfo is not other.tzinfo or self_offset == other_offset:
+            return None
+
+        self_utc = self.astimezone(UTC)
+        other_utc = other.astimezone(UTC)
+        if datetime.datetime.__lt__(self_utc, other_utc):
+            return -1
+        if datetime.datetime.__gt__(self_utc, other_utc):
+            return 1
+
+        return 0
+
+    def __lt__(self, other: object) -> bool:
+        comparison = self._compare_instants(other)
+        if comparison is not None:
+            return comparison < 0
+
+        return super().__lt__(other)
+
+    def __le__(self, other: object) -> bool:
+        comparison = self._compare_instants(other)
+        if comparison is not None:
+            return comparison <= 0
+
+        return super().__le__(other)
+
+    def __gt__(self, other: object) -> bool:
+        comparison = self._compare_instants(other)
+        if comparison is not None:
+            return comparison > 0
+
+        return super().__gt__(other)
+
+    def __ge__(self, other: object) -> bool:
+        comparison = self._compare_instants(other)
+        if comparison is not None:
+            return comparison >= 0
+
+        return super().__ge__(other)
+
     # Native methods override
 
     @classmethod
