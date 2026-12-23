@@ -413,8 +413,10 @@ class Interval(Duration, Generic[_T]):
         return not self.__eq__(other)
 
     def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        start, end, absolute = self._getstate()
+
         return self.__class__(
-            copy.deepcopy(self.start, memo),
-            copy.deepcopy(self.end, memo),
-            self._absolute,
+            copy.deepcopy(start, memo),
+            copy.deepcopy(end, memo),
+            absolute,
         )
